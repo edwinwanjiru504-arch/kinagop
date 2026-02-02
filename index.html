@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kinangop University Portal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{font-family:Arial;background:#eef;text-align:center}
+input,button{padding:10px;margin:5px;width:250px}
+button{background:#004aad;color:white;border:none}
+.card{background:white;padding:20px;margin:20px}
+</style>
+</head>
+
+<body>
+
+<h2>🎓 Kinangop University Students Portal</h2>
+
+<div class="card">
+<h3>Student Registration</h3>
+<input id="name" placeholder="Student Name"><br>
+<input id="course" placeholder="Course"><br>
+<button onclick="register()">Register</button>
+<p id="regno"></p>
+</div>
+
+<div class="card">
+<h3>Student Login</h3>
+<input id="lreg" placeholder="Registration Number"><br>
+<input id="lpass" type="password" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+<p onclick="forgot()">Forgot Password?</p>
+</div>
+
+<div class="card" id="dash" style="display:none">
+<h3>Welcome <span id="sname"></span></h3>
+
+<button onclick="admission()">Admission Letter</button>
+<button onclick="gate()">Gate Pass</button>
+<button onclick="exam()">Exam Card</button>
+<button onclick="alert('Course Registered')">Course Registration</button>
+<button onclick="alert('Results Available')">Results</button>
+<button onclick="alert('Fees Cleared')">Fee Statement</button>
+</div>
+
+<div class="card">
+<h3>ADMIN DASHBOARD</h3>
+<button onclick="showStudents()">View Students</button>
+<div id="students"></div>
+</div>
+
+<script>
+
+let currentStudent;
+
+function generate(){
+return "CB1/"+Math.floor(100+Math.random()*900)+"/26";
+}
+
+function register(){
+let name=document.getElementById("name").value;
+let course=document.getElementById("course").value;
+
+let reg=generate();
+
+let students=JSON.parse(localStorage.getItem("students"))||[];
+
+students.push({
+name:name,
+course:course,
+reg:reg,
+password:"1234",
+year:"Year 1"
+});
+
+localStorage.setItem("students",JSON.stringify(students));
+
+document.getElementById("regno").innerHTML="Reg: "+reg+" Password:1234";
+}
+
+function login(){
+
+let r=lreg.value;
+let p=lpass.value;
+
+let students=JSON.parse(localStorage.getItem("students"))||[];
+
+let found=students.find(s=>s.reg==r && s.password==p);
+
+if(found){
+currentStudent=found;
+alert("Reset password after login");
+dash.style.display="block";
+sname.innerHTML=found.name;
+}else{
+alert("Invalid login");
+}
+}
+
+function forgot(){
+alert("Reset email sent to princeedwin504@gmail.com");
+}
+
+function admission(){
+const {jsPDF}=window.jspdf;
+let pdf=new jsPDF();
+pdf.text("KINANGOP UNIVERSITY",20,20);
+pdf.text("Name: "+currentStudent.name,20,30);
+pdf.text("Reg: "+currentStudent.reg,20,40);
+pdf.text("Admission Page 1",20,60);
+pdf.addPage();
+pdf.text("Rules Page 2",20,20);
+pdf.addPage();
+pdf.text("Declaration Page 3",20,20);
+pdf.save("admission.pdf");
+}
+
+function gate(){
+const {jsPDF}=window.jspdf;
+let pdf=new jsPDF();
+pdf.text("GATE PASS",20,20);
+pdf.text("Name:"+currentStudent.name,20,30);
+pdf.text("Reg:"+currentStudent.reg,20,40);
+pdf.text("Course:"+currentStudent.course,20,50);
+pdf.text("Year:"+currentStudent.year,20,60);
+pdf.text("Finance:CLEARED",20,70);
+pdf.save("gatepass.pdf");
+}
+
+function exam(){
+const {jsPDF}=window.jspdf;
+let pdf=new jsPDF();
+pdf.text("EXAM CARD",20,20);
+pdf.text("Name:"+currentStudent.name,20,30);
+pdf.text("Reg:"+currentStudent.reg,20,40);
+pdf.text("Course:"+currentStudent.course,20,50);
+pdf.save("examcard.pdf");
+}
+
+function showStudents(){
+let students=JSON.parse(localStorage.getItem("students"))||[];
+let out="";
+students.forEach(s=>{
+out+=s.name+" - "+s.reg+"<br>";
+});
+studentsDiv.innerHTML=out;
+}
+
+</script>
+
+</body>
+</html>
